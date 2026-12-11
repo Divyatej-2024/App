@@ -155,9 +155,10 @@ private fun ResultRow(label: String, value: String) {
 internal data class SubnetResult(val network: String, val mask: String, val broadcast: String, val firstHost: String, val lastHost: String, val hosts: Long)
 
 internal fun calculateSubnet(ip: String, prefixText: String): SubnetResult? {
+    if (prefixText.isEmpty() || prefixText.any { it !in '0'..'9' }) return null
     val prefix = prefixText.toIntOrNull()?.takeIf { it in 0..32 } ?: return null
     val parts = ip.split(".")
-    if (parts.size != 4 || parts.any { it.isEmpty() || (it.length > 1 && it.startsWith("0")) }) return null
+    if (parts.size != 4 || parts.any { it.isEmpty() || it.any { ch -> ch !in '0'..'9' } || (it.length > 1 && it.startsWith("0")) }) return null
     val octets = parts.map { it.toIntOrNull() ?: return null }
     if (octets.any { it !in 0..255 }) return null
     val address = octets.fold(0L) { acc, part -> (acc shl 8) or part.toLong() }
